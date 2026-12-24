@@ -1,0 +1,2 @@
+# WILDERNESS-SURVIVAL
+GPT활용 웹게임 2번째
