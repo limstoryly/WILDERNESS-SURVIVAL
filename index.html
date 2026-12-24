@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251d">
+    <title>야생에서 살아남기</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <section id="start-screen" class="start-screen">
+    <div class="start-card">
+        <p class="eyebrow">WILDERNESS SURVIVAL</p>
+
+        <h1>야생에서 살아남기</h1>
+
+        <p class="start-description">
+            탐험하고, 자원을 모으고, 모든 구역에 모닥불을 밝혀라.
+        </p>
+
+        <div class="difficulty-picker">
+            <p>난이도 선택</p>
+
+            <div class="difficulty-buttons">
+                <button type="button" data-difficulty="easy">
+                    <strong>쉬움</strong>
+                    <span>30 × 20</span>
+                </button>
+
+                <button type="button" data-difficulty="normal" class="selected" aria-pressed="true">
+                    <strong>보통</strong>
+                    <span>42 × 28</span>
+                </button>
+
+                <button type="button" data-difficulty="hard">
+                    <strong>어려움</strong>
+                    <span>60 × 40</span>
+                </button>
+            </div>
+        </div>
+
+        <button id="start-button" class="start-main-button" type="button">
+            게임 시작
+        </button>
+
+        <button id="start-guide-button" class="start-guide-button" type="button">
+            게임 방법
+        </button>
+    </div>
+</section>
+    <main class="game-shell hidden">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WILDERNESS SURVIVAL</p>
+                <h1>야생에서 살아남기</h1>
+                <p class="subtitle">탐험하고, 자원을 모으고, 모든 구역에 모닥불을 밝혀라.</p>
+            </div>
+            <div class="topbar-actions">
+                <button id="music-button" class="music-button" type="button" aria-pressed="false" title="BGM 켜기"><span id="music-icon">♫</span><span id="music-label">BGM 켜기</span></button>
+                <div class="day-card">
+                    <span id="time-of-day">낮</span>
+                    <strong id="day-count">1일 차</strong>
+                    <span id="turn-count">행동 0</span>
+                    <span id="player-coordinates" class="coordinates">X:20 Y:12</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="status-strip" aria-label="생존 상태">
+            <div class="meter">
+                <div class="meter-heading"><span>체력</span><strong id="health-value">100%</strong></div>
+                <div class="meter-track"><div id="health-bar" class="meter-fill health-fill"></div></div>
+            </div>
+            <div class="meter">
+                <div class="meter-heading"><span>포만감</span><strong id="hunger-value">74%</strong></div>
+                <div class="meter-track"><div id="hunger-bar" class="meter-fill hunger-fill"></div></div>
+            </div>
+            <div class="meter">
+                <div class="meter-heading"><span>수분</span><strong id="thirst-value">76%</strong></div>
+                <div class="meter-track"><div id="thirst-bar" class="meter-fill thirst-fill"></div></div>
+            </div>
+        </section>
+
+        <div class="main-layout">
+            <section class="map-panel" aria-label="숲 지도">
+                <div class="panel-heading">
+                    <div><span class="section-kicker">FIELD MAP</span><h2 id="floor-title">숲 속</h2></div>
+                    <div class="map-controls">
+                        <span id="floor-label" class="map-hint">지상 · 이동: WASD / 방향키</span>
+                        <button id="tile-size-down" type="button" class="map-zoom" aria-label="타일 축소">−</button>
+                        <span id="tile-size-label" class="map-zoom-label">36px</span>
+                        <button id="tile-size-up" type="button" class="map-zoom" aria-label="타일 확대">+</button>
+                    </div>
+                </div>
+                <div id="game-map" class="game-map" role="grid" aria-label="탐험 가능한 타일 지도"></div>
+                <div class="legend" aria-label="지도 기호">
+                    <span><img src="assets/tree.svg" alt=""> 나무</span>
+                    <span><img src="assets/berries.svg" alt=""> 열매</span>
+                    <span><img src="assets/water.svg" alt=""> 샘물</span>
+                    <span><img src="assets/stone.svg" alt=""> 돌</span>
+                    <span><img src="assets/fire.svg" alt=""> 모닥불</span>
+                    <span><img src="assets/stairs.svg" alt=""> 지하 입구</span>
+                    <span><img src="assets/rabbit.svg" alt=""> 토끼</span>
+                    <span><img src="assets/ore.svg" alt=""> 희귀 광석</span>
+                    <span><img src="assets/flare.svg" alt=""> 조명탄</span>
+                </div>
+            </section>
+
+            <aside class="side-panel">
+                <section class="card inventory-card">
+                    <div class="panel-heading compact">
+                        <div><span class="section-kicker">BACKPACK</span><h2>소지품</h2></div>
+                        <button class="panel-toggle" type="button" data-panel-toggle="inventory-grid" aria-expanded="true" aria-label="소지품 접기">−</button>
+                    </div>
+                    <div id="inventory-grid" class="inventory-grid">
+                        <div class="inventory-item" data-inventory-key="berries" title="포만감 +28%; 가까운 덤불에서 채집"><img src="assets/berries.svg" alt="열매"><div><strong id="berries-count">2</strong><small>열매</small></div></div>
+                        <div class="inventory-item" data-inventory-key="water" title="수분 +34%; 샘물에서 채집"><img src="assets/water.svg" alt="물"><div><strong id="water-count">2</strong><small>물</small></div></div>
+                        <div class="inventory-item" data-inventory-key="wood" title="모닥불과 횃불 제작 재료"><img src="assets/wood.svg" alt="목재"><div><strong id="wood-count">0</strong><small>목재</small></div></div>
+                        <div class="inventory-item" data-inventory-key="stone" title="모닥불 제작 재료"><img src="assets/stone.svg" alt="돌"><div><strong id="stone-count">0</strong><small>돌</small></div></div>
+                        <div class="inventory-item" data-inventory-key="mushroom" title="포만감 +40%, 체력 +4%; 지하 희귀 식량"><img src="assets/mushroom-red.svg" alt="동굴 버섯"><div><strong id="mushroom-count">0</strong><small>동굴 버섯</small></div></div>
+                        <div class="inventory-item" data-inventory-key="crystal" title="방한 옷과 횃불 제작 재료"><img src="assets/crystal.svg" alt="크리스탈"><div><strong id="crystal-count">0</strong><small>크리스탈</small></div></div>
+                        <div class="inventory-item" data-inventory-key="rareOre" title="조명탄 제작 재료"><img src="assets/ore.svg" alt="희귀 광석"><div><strong id="rareOre-count">0</strong><small>희귀 광석</small></div></div>
+                        <div class="inventory-item" data-inventory-key="poisonMushroom" title="즉시 체력 -10%, 5턴간 포만감·수분 감소"><img src="assets/mushroom-toxic-purple.svg" alt="독버섯"><div><strong id="poisonMushroom-count">0</strong><small>독버섯</small></div></div>
+                        <div class="inventory-item" data-inventory-key="clothes" title="내구도 100%; 수선 시 모피 1개 소모, 내구도 +30%, 3턴 소비"><img src="assets/clothes.svg" alt="방한 옷"><div><strong id="clothes-count">0</strong><small>방한 옷</small></div></div>
+
+                        <div class="inventory-item" data-inventory-key="torch" title="1개당 20턴 유지, 모닥불과 같은 5x5 시야와 체력 회복"><img src="assets/torch.svg" alt="횃불"><div><strong id="torch-count">0</strong><small>횃불</small></div></div>
+                        <div class="inventory-item" data-inventory-key="pelt" title="방한 옷 제작 재료"><img src="assets/pelt.svg" alt="모피"><div><strong id="pelt-count">0</strong><small>모피</small></div></div>
+                        <div class="inventory-item" data-inventory-key="meat" title="포만감 +45%, 체력 +6% 식량"><img src="assets/meat.svg" alt="고기"><div><strong id="meat-count">0</strong><small>고기</small></div></div>
+                        <div class="inventory-item" data-inventory-key="flare" title="7턴 유지되는 9x9 조명"><img src="assets/flare.svg" alt="조명탄"><div><strong id="flare-count">0</strong><small>조명탄</small></div></div>
+                    </div>
+                </section>
+
+                <section class="card action-card">
+                    <div class="panel-heading compact">
+                        <div><span class="section-kicker">ACTIONS</span><h2>행동</h2></div>
+                        <button class="panel-toggle" type="button" data-panel-toggle="action-content" aria-expanded="true" aria-label="행동 접기">−</button>
+                    </div>
+                    <div id="action-content" class="panel-content">
+                    <button id="gather-button" class="action-button primary"><span>주변 자원 채집</span><kbd>E</kbd></button>
+                    <div class="button-row">
+                        <button id="eat-button" class="action-button"><span>음식 먹기</span><kbd>Q</kbd></button>
+                        <button id="drink-button" class="action-button"><span>물 마시기</span><kbd>R</kbd></button>
+                    </div>
+                    <button id="campfire-button" class="action-button"><span>모닥불 만들기</span><kbd>C</kbd></button>
+                    <button id="rest-button" class="action-button"><span>잠시 휴식</span><kbd>Space</kbd></button>
+                    <button id="help-button" class="action-button"><span>도움말</span><kbd>T</kbd></button>
+                    <p class="craft-note">전체 제작 목록: Tab 키</p>
+                    </div>
+                </section>
+
+                <section class="card objective-card">
+                    <div class="panel-heading compact">
+                        <div><span class="section-kicker">YOUR GOAL</span><h2>지상+지하 모닥불 점령</h2></div>
+                        <button class="panel-toggle" type="button" data-panel-toggle="objective-content" aria-expanded="true" aria-label="승리조건 접기">−</button>
+                    </div>
+                    <div id="objective-content" class="panel-content">
+                        <p>지상과 지하 1~10층 모두에 모닥불을 설치하면 승리합니다. 낮 28행동, 밤 20행동입니다.</p>
+                        <div class="progress-track"><div id="survival-progress" class="progress-fill"></div></div>
+                        <span id="progress-label" class="progress-label">생존 진행 0%</span>
+                        <p id="fire-victory-progress" class="progress-label">0/11 구역 확보</p>
+                        <p id="fire-victory-label" class="progress-label">모닥불을 모든 구역에 설치</p>
+                    </div>
+                </section>
+
+                <section class="card log-card">
+                    <div class="panel-heading compact">
+                        <div><span class="section-kicker">FIELD NOTES</span><h2>기록</h2></div>
+                        <button class="panel-toggle" type="button" data-panel-toggle="event-log" aria-expanded="true" aria-label="기록 접기">−</button>
+                    </div>
+                    <div id="event-log" class="event-log" aria-live="polite"></div>
+                </section>
+                <section class="card history-card">
+                    <div class="panel-heading compact">
+                        <div><span class="section-kicker">GAME RESULTS</span><h2>게임 기록</h2></div>
+                        <button class="panel-toggle" type="button" data-panel-toggle="history-content" aria-expanded="true" aria-label="게임 기록 접기">−</button>
+                    </div>
+                    <div id="history-content" class="panel-content">
+                        <div class="history-tabs" role="tablist">
+                            <button type="button" class="history-tab active" data-history-tab="success">승리</button>
+                            <button type="button" class="history-tab" data-history-tab="failure">실패</button>
+                        </div>
+                        <div id="history-list" class="history-list"></div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+        <footer>타일을 클릭하거나 키보드로 이동하세요. 자원이 있는 타일에서 채집할 수 있습니다.</footer>
+    </main>
+    <div id="end-screen" class="end-screen hidden" role="dialog" aria-modal="true" aria-labelledby="end-title">
+        <div class="end-card">
+            <span class="section-kicker">FIELD REPORT</span>
+            <h2 id="end-title"></h2>
+            <p id="end-message"></p>
+            <button id="restart-button" class="action-button primary">다시 시작</button>
+        </div>
+    </div>
+    <div id="craft-screen" class="craft-screen hidden" role="dialog" aria-modal="true" aria-labelledby="craft-title">
+        <div class="craft-card">
+            <div class="craft-card-header">
+                <div><span class="section-kicker">CRAFTING TABLE</span><h2 id="craft-title">제작 목록</h2></div>
+                <button id="craft-close" class="craft-close" type="button" aria-label="제작 목록 닫기">×</button>
+            </div>
+            <div id="craft-list" class="craft-list"></div>
+        </div>
+    </div>
+    <div id="help-screen" class="help-screen hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="help-card">
+            <div class="help-header">
+                <div><span class="section-kicker">GAME GUIDE</span><h2 id="help-title">도움말</h2></div>
+                <button id="help-close" class="craft-close" type="button" aria-label="도움말 닫기">×</button>
+            </div>
+            <div class="help-grid">
+                <div class="help-row"><strong>이동</strong><span>WASD 또는 방향키, 타일 클릭으로 이동합니다.</span></div>
+                <div class="help-row"><strong>채집</strong><span>E 또는 주변 자원 채집 버튼으로 자원을 얻습니다.</span></div>
+                <div class="help-row"><strong>식사와 수분</strong><span>Q 열매 섭취, R 물 마시기입니다.</span></div>
+                <div class="help-row"><strong>제작 목록</strong><span>Tab 키로 제작 목록을 열고 아이템을 제작합니다.</span></div>
+                <div class="help-row"><strong>모닥불</strong><span>C 또는 제작 목록에서 목재 3개와 돌 2개로 제작합니다. 생성 제한이 없습니다.</span></div>
+                <div class="help-row"><strong>시야</strong><span>낮은 7x7, 밤은 횃불 없을 때 3x3입니다. 횃불과 모닥불은 5x5 시야와 체력 회복을 제공합니다.</span></div>
+                <div class="help-row"><strong>지도 배율</strong><span>지도 상단의 +/− 버튼으로 타일 크기와 한 화면에 표시되는 타일 수를 조정합니다. 현재 좌표도 우측 상단에 표시됩니다.</span></div>
+                <div class="help-row"><strong>횃불 수명</strong><span>각 횃불은 20턴 동안 유지되고 소모됩니다.</span></div>
+                <div class="help-row"><strong>지하 이동</strong><span>계단을 밟고 확인 창에서 동의하면 지상 또는 지하층을 오갑니다.</span></div>
+                <div class="help-row"><strong>승리 조건</strong><span>지상과 지하 1~10층의 모든 맵에 모닥불을 하나 이상 설치합니다.</span></div>
+                <div class="help-row"><strong>지하 자원 난이도</strong><span>지하자원 툴팁: 내려갈수록 더 난이도가 상승합니다. 자원량은 깊이에 따라 줄며 지하 10층은 기존 대비 약 10%입니다.</span></div>
+                <div class="help-row"><strong>오디오</strong><span>상단 버튼으로 BGM을 켜고 끌 수 있으며 이동·채집·아이템 사용 시 효과음이 재생됩니다.</span></div>
+                <div class="help-row"><strong>소지품</strong><span>I 키로 소지품 창을 열고 아이템을 직접 섭취·사용할 수 있습니다.</span></div>
+                <div class="help-row"><strong>음식과 물 선택</strong><span>Q 키는 음식 선택창, R 키는 물 선택창을 엽니다.</span></div>
+                <div class="help-row"><strong>조명탄</strong><span>크리스탈 3개와 희귀 광석 1개로 제작하며 7턴 동안 9x9을 밝힙니다.</span></div>
+            </div>
+        </div>
+    </div>
+    <div id="inventory-screen" class="item-screen hidden" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
+        <div class="item-card">
+            <div class="craft-card-header">
+                <div><span class="section-kicker">INVENTORY</span><h2 id="inventory-title">소지품 I</h2></div>
+                <button id="inventory-close" class="craft-close" type="button" aria-label="소지품 닫기">×</button>
+            </div>
+            <div id="inventory-list" class="inventory-modal-list"></div>
+        </div>
+    </div>
+    <div id="consume-screen" class="item-screen hidden" role="dialog" aria-modal="true" aria-labelledby="consume-title">
+        <div class="item-card">
+            <div class="craft-card-header">
+                <div><span class="section-kicker">USE ITEM</span><h2 id="consume-title">사용할 아이템 선택</h2></div>
+                <button id="consume-close" class="craft-close" type="button" aria-label="선택 닫기">×</button>
+            </div>
+            <div id="consume-list" class="inventory-modal-list"></div>
+        </div>
+    </div>
+    <script src="script_with_sfx_v2.js"></script>
+</body>
+</html>
