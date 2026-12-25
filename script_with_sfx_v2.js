@@ -226,35 +226,67 @@ function createMaps() {
   }
 
   state.maps.caves = [];
+
   const poisonTypes = ["poisonPurple", "poisonGreen"];
+
   for (let depth = 1; depth <= 10; depth += 1) {
     const caveRandom = random(731994 + depth * 1009);
-    const factor = 1 - (0.9 * (depth - 1)) / 9;
+
+    // 지하 1~6층은 기존 자원 생성 확률의 30%만 적용
+    // 지하 7~10층은 기존 확률 유지
+    const depthFactor = 1 - (0.9 * (depth - 1)) / 9;
+    const resourceFactor = depth <= 6 ? depthFactor * 0.3 : depthFactor;
+
     const map = Array.from({ length: HEIGHT }, () =>
       Array.from({ length: WIDTH }, () => {
+        // 물은 기존 자원 생성 확률과 별도로 판정
+        // 지상과 동일하게 물 타일의 수량은 2
+        if (caveRandom() < 0.04 * resourceFactor) {
+          return { type: "water", amount: 2 };
+        }
+
         const roll = caveRandom();
-        if (roll < 0.13 * factor) {
+
+        if (roll < 0.13 * resourceFactor) {
           const mushroomRoll = caveRandom();
-          if (mushroomRoll < 0.4) return { type: poisonTypes[0], amount: 1 };
-          if (mushroomRoll < 0.55) return { type: poisonTypes[1], amount: 1 };
+
+          if (mushroomRoll < 0.4) {
+            return { type: poisonTypes[0], amount: 1 };
+          }
+
+          if (mushroomRoll < 0.55) {
+            return { type: poisonTypes[1], amount: 1 };
+          }
+
           const safe = ["mushroomRed", "mushroomBlue", "mushroomYellow"];
+
           return {
             type: safe[Math.floor(caveRandom() * safe.length)],
             amount: 1,
           };
         }
-        if (roll < 0.22 * factor) return { type: "crystal", amount: 1 };
-        if (roll < 0.031 * factor) return { type: "ore", amount: 1 };
+
+        if (roll < 0.22 * resourceFactor) {
+          return { type: "crystal", amount: 1 };
+        }
+
+        if (roll < 0.031 * resourceFactor) {
+          return { type: "ore", amount: 1 };
+        }
+
         return { type: "cave", amount: 0 };
       }),
     );
+
     map[START.y][START.x] = { type: "stairsUp", amount: 1 };
+
     if (depth < 10) {
       map[EXIT.y][EXIT.x] = {
         type: "stairsDown",
         amount: 1,
       };
     }
+
     state.maps.caves.push(map);
   }
 }
@@ -642,8 +674,6 @@ function renderHistory(result = "success") {
 
 document.querySelectorAll("[data-history-tab]").forEach((button) => {
   button.addEventListener("click", () => {
-    alert("기록 탭 클릭 이벤트 작동!");
-
     const result = button.dataset.historyTab;
 
     // 선택된 탭 표시 변경
@@ -694,6 +724,7 @@ function advanceTurn(isRest = false) {
       addLog("횃불이 소모되었습니다.");
     }
   }
+
   if (state.flareTurns > 0) {
     state.flareTurns -= 1;
     if (state.flareTurns === 0) state.flarePosition = null;
@@ -705,16 +736,19 @@ function advanceTurn(isRest = false) {
   if (state.hunger === 0) {
     state.health = Math.max(0, state.health - 5);
   }
+
   if (state.thirst === 0) {
     state.health = Math.max(0, state.health - 5);
   }
 
+  // 밤에만 추위 피해 적용
+  // 현재 층의 모닥불 근처에서는 추위 피해 없음
   if (
     phase() === "밤" &&
-    state.floor === "surface" &&
     !state.fires.some(
       (fire) =>
-        fire.floor === "surface" &&
+        fire.floor === state.floor &&
+        fire.depth === state.depth &&
         inRange(state.player.x, state.player.y, fire.x, fire.y, 2),
     )
   ) {
@@ -723,6 +757,8 @@ function advanceTurn(isRest = false) {
       state.health - (state.inventory.clothes > 0 ? 2 : 6),
     );
   }
+
+  // 모닥불 근처 체력 회복
   if (
     state.fires.some(
       (fire) =>
@@ -747,11 +783,13 @@ function advanceTurn(isRest = false) {
   }
 
   render();
+
   if (state.health < previousHealth) {
     if (state.health > 0) playSound("damage");
     document.body.classList.remove("damage-flash");
     void document.body.offsetWidth;
     document.body.classList.add("damage-flash");
+
     window.setTimeout(
       () => document.body.classList.remove("damage-flash"),
       600,
