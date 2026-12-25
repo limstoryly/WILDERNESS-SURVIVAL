@@ -579,6 +579,83 @@ function winGame() {
   saveGameRecord("success");
 }
 
+function saveGameRecord(result) {
+  // 기존 기록 불러오기
+  const records = JSON.parse(
+    localStorage.getItem("survivalGameRecords") || "[]",
+  );
+
+  // 새로운 기록 생성
+  const record = {
+    result: result,
+    date: new Date().toLocaleString("ko-KR"),
+    day: Math.floor(state.turn / CYCLE_TURNS) + 1,
+    turn: state.turn,
+  };
+
+  // 최신 기록을 맨 앞에 추가
+  records.unshift(record);
+
+  // 최대 50개까지만 보관
+  if (records.length > 50) {
+    records.pop();
+  }
+
+  // 브라우저에 저장
+  localStorage.setItem("survivalGameRecords", JSON.stringify(records));
+}
+
+function renderHistory(result = "success") {
+  // 저장된 기록 불러오기
+  const records = JSON.parse(
+    localStorage.getItem("survivalGameRecords") || "[]",
+  );
+
+  // 선택한 결과에 해당하는 기록만 필터링
+  const filteredRecords = records.filter((record) => record.result === result);
+
+  const historyList = document.getElementById("history-list");
+
+  if (!historyList) return;
+
+  // 기록이 없는 경우
+  if (filteredRecords.length === 0) {
+    historyList.innerHTML = `
+      <p class="history-empty">아직 기록이 없습니다.</p>
+    `;
+    return;
+  }
+
+  // 기록 출력
+  historyList.innerHTML = filteredRecords
+    .map(
+      (record) => `
+    <div class="history-item">
+      <strong>${record.day}일 생존</strong>
+      <span>행동 횟수: ${record.turn}</span>
+      <small>${record.date}</small>
+    </div>
+  `,
+    )
+    .join("");
+}
+
+document.querySelectorAll("[data-history-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    alert("기록 탭 클릭 이벤트 작동!");
+
+    const result = button.dataset.historyTab;
+
+    // 선택된 탭 표시 변경
+    document.querySelectorAll("[data-history-tab]").forEach((tab) => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    // 해당 기록 출력
+    renderHistory(result);
+  });
+});
+
 function advanceTurn(isRest = false) {
   if (state.ended) return;
 
@@ -1477,3 +1554,5 @@ document.addEventListener("keydown", (event) => {
     moveTo(state.player.x + move[0], state.player.y + move[1]);
   }
 });
+
+renderHistory("success");
